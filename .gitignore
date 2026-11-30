@@ -23,8 +23,18 @@ dist-ssr
 *.sln
 *.sw?
 
-# Claude
+# LLM / agent configs & personal notes
 .claude/
+.codex/
+.cursor/
+.gemini/
+CLAUDE.md
+CLAUDE.local.md
+AGENTS.md
+GEMINI.md
+arsenal.md
+blog_queue.txt
+in-progress/
 
 # todo
 todo

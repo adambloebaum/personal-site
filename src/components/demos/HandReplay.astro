@@ -1,0 +1,196 @@
+---
+import '../../styles/demos.css';
+import hands from '../../data/hands.json';
+---
+<section class="demo replay" id="demo" aria-labelledby="replay-title" tabindex="-1">
+  <div class="visual" aria-live="polite" aria-atomic="true">
+    <div class="table">
+      <div class="seat label" id="dealer-total">Dealer</div>
+      <div class="cards" id="dealer-cards"></div>
+      <div class="divider" aria-hidden="true"><span>♠</span></div>
+      <div class="cards" id="player-cards"></div>
+      <div class="seat label" id="player-total">Your hand</div>
+    </div>
+  </div>
+  <template id="playing-card">
+    <span class="card" role="img">
+      <span class="index"></span><span class="suit"></span><span class="index"></span>
+    </span>
+  </template>
+  <div class="controls">
+    <div class="eyebrow">
+      <select id="hand" aria-label="Recorded hand">
+        {hands.map((_, i) => <option value={i}>Hand {i+1} of {hands.length}</option>)}
+      </select>
+      <button class="plain" type="button" id="restart">Restart hand</button>
+    </div>
+    <h2 id="replay-title" tabindex="-1">What’s your move?</h2>
+    <p id="prompt">Pick a move, then see what Laya did. The replay follows the model’s choices.</p>
+    <div id="moves">
+      <button type="button" value="hit">Hit<small>Draw one card</small></button>
+      <button type="button" value="stand">Stand<small>Keep this hand</small></button>
+      <button type="button" value="double">Double<small>Twice the stake, one card</small></button>
+      <button type="button" value="surrender">Surrender<small>Give up half the stake</small></button>
+    </div>
+    <div id="comparison" hidden>
+      <span class="label">Chance of busting on a hit</span>
+      <dl>
+        <div><dt>Laya’s estimate</dt><dd id="estimate"></dd></div>
+        <div><dt>Exact probability</dt><dd id="exact"></dd></div>
+      </dl>
+    </div>
+    <button id="advance" class="primary" type="button" hidden></button>
+    <p class="note">Five recorded hands from Laya Blackjack v1.0. Six fresh decks each time. Dealer stands on soft 17.</p>
+    <noscript>Enable JavaScript to step through the hands.</noscript>
+  </div>
+</section>
+
+<script>
+  import hands from '../../data/hands.json';
+  const root = document.querySelector<HTMLElement>('.demo.replay')!;
+  const picker = root.querySelector<HTMLSelectElement>('#hand')!;
+  const title = root.querySelector<HTMLElement>('#replay-title')!;
+  const prompt = root.querySelector('#prompt')!;
+  const moves = root.querySelector<HTMLElement>('#moves')!;
+  const actions = moves.querySelectorAll('button');
+  const comparison = root.querySelector<HTMLElement>('#comparison')!;
+  const next = root.querySelector<HTMLButtonElement>('#advance')!;
+  const template = root.querySelector<HTMLTemplateElement>('#playing-card')!;
+  const suits: Record<string, string> = { '♠': 'spades', '♣': 'clubs', '♥': 'hearts', '♦': 'diamonds' };
+  const ranks: Record<string, string> = { A: 'Ace', J: 'Jack', Q: 'Queen', K: 'King' };
+  const intro = prompt.textContent;
+  const verbs: Record<string, string> = {
+    hit: 'hit', stand: 'stood', double: 'doubled', surrender: 'surrendered',
+  };
+  let hand = hands[0], turn = 0, matches = 0;
+
+  function cards(seat: string, list: string[], label: string) {
+    const row = root.querySelector('#' + seat + '-cards')!;
+    root.querySelector('#' + seat + '-total')!.textContent = label;
+    row.replaceChildren(...list.map(code => {
+      const card = template.content.firstElementChild!.cloneNode(true) as HTMLElement;
+      if (code === '??') {
+        card.classList.add('back');
+        card.setAttribute('aria-label', 'Face-down card');
+      } else {
+        const rank = code.slice(0, -1), suit = code.slice(-1);
+        card.setAttribute('aria-label', `${ranks[rank] || rank} of ${suits[suit]}`);
+        if (suit === '♥' || suit === '♦') card.classList.add('red');
+        card.querySelectorAll('.index').forEach(el => el.textContent = rank);
+        card.querySelector('.suit')!.textContent = suit + '\uFE0E';
+      }
+      return card;
+    }));
+  }
+
+  function showDecision() {
+    const step = hand.steps[turn];
+    cards('dealer', [step.up, '??'], 'Dealer');
+    cards('player', step.cards, `Your hand · ${step.soft ? 'Soft ' : ''}${step.total}`);
+    title.textContent = 'What’s your move?';
+    prompt.textContent = turn ? 'The next card is on the table. What would you do now?' : intro;
+    actions.forEach(button => button.hidden = !step.legal.includes(button.value));
+    moves.hidden = false;
+    comparison.hidden = next.hidden = true;
+  }
+
+  for (const button of actions) {
+    button.addEventListener('click', () => {
+      if (moves.hidden) return;
+      const step = hand.steps[turn];
+      const same = button.value === step.choice;
+      if (same) matches++;
+      title.textContent = `Laya ${verbs[step.choice]}.`;
+      prompt.textContent = same ? 'You picked the same move.' : `You chose to ${button.value}. The replay follows Laya’s move.`;
+      root.querySelector('#estimate')!.textContent = (100 * step.modelBust).toFixed(1) + '%';
+      root.querySelector('#exact')!.textContent = (100 * step.exactBust).toFixed(1) + '%';
+      moves.hidden = true;
+      comparison.hidden = next.hidden = false;
+      next.textContent = turn + 1 === hand.steps.length ? 'Reveal the hand →' : 'See the next card →';
+      title.focus({ preventScroll: true });
+    });
+  }
+
+  function start() {
+    hand = hands[Number(picker.value)];
+    turn = matches = 0;
+    showDecision();
+  }
+
+  next.addEventListener('click', () => {
+    if (turn === hand.steps.length) {
+      picker.selectedIndex = (picker.selectedIndex + 1) % hands.length;
+      start();
+    } else if (++turn < hand.steps.length) {
+      showDecision();
+    } else {
+      cards('dealer', hand.dealer, `Dealer · ${hand.dealerTotal > 21 ? 'Bust ' : ''}${hand.dealerTotal}`);
+      cards('player', hand.cards, `Laya · ${hand.total}`);
+      title.textContent = hand.outcome === 'push' ? 'It’s a push.' : hand.outcome === 'win' ? 'Laya won the hand.' : 'Laya lost the hand.';
+      const result = hand.dealerTotal > 21 ? 'The dealer went over 21.' : `Laya finished on ${hand.total} and the dealer on ${hand.dealerTotal}.`;
+      const score = turn > 1 ? `You matched ${matches} of ${turn} moves.` : matches ? 'You matched Laya’s move.' : 'You chose a different move.';
+      prompt.textContent = `${result} ${score}`;
+      comparison.hidden = true;
+      next.textContent = picker.selectedIndex === hands.length - 1 ? 'Back to hand 1 ↺' : 'Next hand →';
+    }
+    title.focus({ preventScroll: true });
+  });
+  picker.addEventListener('change', start);
+  root.querySelector('#restart')!.addEventListener('click', start);
+  start();
+</script>
+<style>
+  .replay { min-height: 510px; }
+  .table {
+    container-type: inline-size; width: min(100%, 580px);
+    padding: 28px 0; text-align: center;
+  }
+  .seat { color: var(--plate); font-size: 16px; font-weight: 600; letter-spacing: .18em; }
+  .cards { display: flex; justify-content: center; gap: 2cqw; margin: 2.5cqw 0; }
+  .card {
+    position: relative; display: grid; place-items: center;
+    height: 25cqw; width: 17.8cqw; background: var(--plate); color: var(--ink);
+    border-radius: 1.35cqw; box-shadow: 0 2px 0 #bfb8a9, 0 1.1cqw 1.5cqw #00232466;
+  }
+  .card.red { color: #aa3927; }
+  .index { position: absolute; font: 600 5.3cqw/1 var(--label); top: 1cqw; left: 1.25cqw; }
+  .index:last-child { inset: auto 1.25cqw 1cqw auto; transform: rotate(180deg); }
+  .suit { font: 10cqw/1 Georgia, 'DejaVu Serif', serif; }
+  .back {
+    border: .9cqw solid var(--plate);
+    background: repeating-linear-gradient(45deg, #e4a67388 0 1px, transparent 1px 1.7cqw),
+                repeating-linear-gradient(-45deg, #e4a67388 0 1px, transparent 1px 1.7cqw), #8c3825;
+  }
+  .back::before { content: ''; position: absolute; inset: .8cqw; border: 1px solid #fbeac7; }
+  .back::after {
+    position: absolute; content: '♠︎'; width: 8cqw; height: 8cqw; border: 1px solid #fbeac7;
+    background: #8c3825; color: var(--plate); border-radius: 50%; font: 5.6cqw/8cqw Georgia, serif;
+  }
+  .divider { display: flex; align-items: center; gap: 3cqw; width: 84%; margin: 3.6cqw auto; color: var(--gold); font: 4.5cqw/1 Georgia, serif; }
+  .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: #f3c16b80; }
+  #hand { padding: 4px 0; min-height: 36px; border: 0; color: var(--rust); text-transform: uppercase; letter-spacing: .12em; font-weight: 600; }
+  #moves:not([hidden]) { display: grid; }
+  #moves { grid-template-columns: 1fr 1fr; gap: 10px; margin: 22px 0; }
+  #moves button { text-align: left; padding: 12px 14px; font-size: 19px; }
+  #moves small { display: block; font: 400 16px/1.2 var(--serif); margin-top: 5px; letter-spacing: 0; text-transform: none; }
+  #moves button:hover { color: var(--plate); background: var(--felt); border-color: var(--felt); }
+  #comparison { margin-top: 24px; }
+  dl { display: flex; flex-wrap: wrap; gap: 16px 32px; border-top: 1px solid var(--rule); margin: 6px 0 0; padding-top: 12px; }
+  dt { color: var(--ink-2); font-size: 17px; }
+  dd { margin: 2px 0 0; font-size: 32px; line-height: 1; font-variant-numeric: lining-nums; }
+  dl div:first-child dd { color: var(--teal); }
+  #advance { margin: 22px 0; }
+  #replay-title:focus { outline: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    .card:last-child { animation: deal .2s ease-out; }
+    @keyframes deal { from { opacity: .4; transform: translateY(-5px); } }
+  }
+  @media (max-width: 820px) {
+    .table { max-width: 420px; padding: 16px 0; }
+    .seat { font-size: 14px; }
+    #moves { gap: 8px; margin: 16px 0; }
+    #moves button { padding: 10px; }
+    #moves small { font-size: 15px; }
+    dl { column-gap: 16px; }
+  }
+</style>

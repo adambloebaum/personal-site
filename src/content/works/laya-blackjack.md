@@ -3,6 +3,7 @@ title: "Laya Blackjack: A Learned Blackjack Policy, a Simulator, and the Experim
 summary: "A 421M-parameter decision encoder fine-tuned to play finite-shoe blackjack from public table information, with a locked evaluation."
 date: "2026-09-24"
 type: "project"
+demo: "blackjack"
 url: "https://github.com/adambloebaum/laya-blackjack"
 more: { label: "Get the weights", url: "https://huggingface.co/adambloebaum/laya-blackjack" }
 short: "Laya Blackjack: fine-tuning a decision model for finite-shoe blackjack"

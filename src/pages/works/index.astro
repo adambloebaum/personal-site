@@ -21,7 +21,10 @@ const groups = (Object.keys(kinds) as (keyof typeof kinds)[]).map((type) => ({
           <a href={`/works/${w.id}/`}>
             <span class={`no hatch-${g.type}`}><b>{w.plate}</b></span>
             <span class="main"><strong>{w.data.short}</strong><span>{w.data.summary}</span></span>
-            <span class="meta label">{[...w.data.sample, `${w.data.venue} / ${monthYear(w.data.date)}`].map((line) => <>{line}<br /></>)}</span>
+            <span class="meta label">
+              {w.data.demo && <><span class="label accent">Interactive demo</span><br /></>}
+              {[...w.data.sample, `${w.data.venue} / ${monthYear(w.data.date)}`].map((line) => <>{line}<br /></>)}
+            </span>
           </a>
         ))}
       </div>

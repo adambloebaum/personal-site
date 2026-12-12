@@ -1,0 +1,247 @@
+[
+  {
+    "steps": [
+      {
+        "cards": [
+          "3♠",
+          "10♥"
+        ],
+        "total": 13,
+        "soft": false,
+        "up": "10♠",
+        "legal": [
+          "stand",
+          "hit",
+          "double",
+          "surrender"
+        ],
+        "choice": "hit",
+        "modelBust": 0.3809,
+        "exactBust": 0.38177
+      },
+      {
+        "cards": [
+          "3♠",
+          "10♥",
+          "A♦"
+        ],
+        "total": 14,
+        "soft": false,
+        "up": "10♠",
+        "legal": [
+          "stand",
+          "hit"
+        ],
+        "choice": "hit",
+        "modelBust": 0.4608,
+        "exactBust": 0.46092
+      }
+    ],
+    "cards": [
+      "3♠",
+      "10♥",
+      "A♦",
+      "7♣"
+    ],
+    "total": 21,
+    "dealer": [
+      "10♠",
+      "9♦"
+    ],
+    "dealerTotal": 19,
+    "outcome": "win"
+  },
+  {
+    "steps": [
+      {
+        "cards": [
+          "4♥",
+          "A♠"
+        ],
+        "total": 15,
+        "soft": true,
+        "up": "K♣",
+        "legal": [
+          "stand",
+          "hit",
+          "double",
+          "surrender"
+        ],
+        "choice": "hit",
+        "modelBust": 0.0,
+        "exactBust": 0
+      },
+      {
+        "cards": [
+          "4♥",
+          "A♠",
+          "Q♦"
+        ],
+        "total": 15,
+        "soft": false,
+        "up": "K♣",
+        "legal": [
+          "stand",
+          "hit"
+        ],
+        "choice": "hit",
+        "modelBust": 0.5349,
+        "exactBust": 0.53882
+      },
+      {
+        "cards": [
+          "4♥",
+          "A♠",
+          "Q♦",
+          "2♦"
+        ],
+        "total": 17,
+        "soft": false,
+        "up": "K♣",
+        "legal": [
+          "stand",
+          "hit"
+        ],
+        "choice": "stand",
+        "modelBust": 0.6984,
+        "exactBust": 0.69688
+      }
+    ],
+    "cards": [
+      "4♥",
+      "A♠",
+      "Q♦",
+      "2♦"
+    ],
+    "total": 17,
+    "dealer": [
+      "K♣",
+      "8♣"
+    ],
+    "dealerTotal": 18,
+    "outcome": "loss"
+  },
+  {
+    "steps": [
+      {
+        "cards": [
+          "5♥",
+          "6♥"
+        ],
+        "total": 11,
+        "soft": false,
+        "up": "5♣",
+        "legal": [
+          "stand",
+          "hit",
+          "double",
+          "surrender"
+        ],
+        "choice": "double",
+        "modelBust": 0.0,
+        "exactBust": 0
+      }
+    ],
+    "cards": [
+      "5♥",
+      "6♥",
+      "8♦"
+    ],
+    "total": 19,
+    "dealer": [
+      "5♣",
+      "2♥",
+      "9♦",
+      "Q♦"
+    ],
+    "dealerTotal": 26,
+    "outcome": "win"
+  },
+  {
+    "steps": [
+      {
+        "cards": [
+          "4♦",
+          "K♦"
+        ],
+        "total": 14,
+        "soft": false,
+        "up": "7♦",
+        "legal": [
+          "stand",
+          "hit",
+          "double",
+          "surrender"
+        ],
+        "choice": "hit",
+        "modelBust": 0.4669,
+        "exactBust": 0.46278
+      },
+      {
+        "cards": [
+          "4♦",
+          "K♦",
+          "6♠"
+        ],
+        "total": 20,
+        "soft": false,
+        "up": "7♦",
+        "legal": [
+          "stand",
+          "hit"
+        ],
+        "choice": "stand",
+        "modelBust": 0.9251,
+        "exactBust": 0.92208
+      }
+    ],
+    "cards": [
+      "4♦",
+      "K♦",
+      "6♠"
+    ],
+    "total": 20,
+    "dealer": [
+      "7♦",
+      "3♣",
+      "K♠"
+    ],
+    "dealerTotal": 20,
+    "outcome": "push"
+  },
+  {
+    "steps": [
+      {
+        "cards": [
+          "6♣",
+          "9♠"
+        ],
+        "total": 15,
+        "soft": false,
+        "up": "4♣",
+        "legal": [
+          "stand",
+          "hit",
+          "double",
+          "surrender"
+        ],
+        "choice": "stand",
+        "modelBust": 0.5392,
+        "exactBust": 0.54045
+      }
+    ],
+    "cards": [
+      "6♣",
+      "9♠"
+    ],
+    "total": 15,
+    "dealer": [
+      "4♣",
+      "5♣",
+      "2♠",
+      "9♠"
+    ],
+    "dealerTotal": 20,
+    "outcome": "loss"
+  }
+]

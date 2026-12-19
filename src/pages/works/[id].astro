@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import ShotMap from '../../components/demos/ShotMap.astro';
 import HandReplay from '../../components/demos/HandReplay.astro';
+import PitWall from '../../components/demos/PitWall.astro';
 import { render } from 'astro:content';
 import { getWorks, kinds, fullDate } from '../../lib/site';
 
@@ -25,7 +26,7 @@ const cta = { publication: 'Read the preprint', patent: 'Read the application', 
       <h1>{d.short}</h1>
       {d.type === 'publication' && <p class="published">Published as: {d.title}</p>}
       <div class="actions">
-        {d.demo && <a class="button" href="#demo">{d.demo === 'rink' ? 'Explore the rink' : 'Try a hand'} <span aria-hidden="true">↓</span></a>}
+        {d.demo && <a class="button" href="#demo">{{ rink: 'Explore the rink', blackjack: 'Try a hand', pitwall: 'Plan a race' }[d.demo]} <span aria-hidden="true">↓</span></a>}
         {href && <a class:list={['button', { alt: d.demo }]} href={href}>{cta}</a>}
         {d.more && <a class="button alt" href={d.more.url}>{d.more.label}</a>}
       </div>
@@ -37,6 +38,7 @@ const cta = { publication: 'Read the preprint', patent: 'Read the application', 
     </dl>
     {d.demo === 'rink' && <ShotMap />}
     {d.demo === 'blackjack' && <HandReplay />}
+    {d.demo === 'pitwall' && <PitWall />}
   </section>
   <section class="two">
     {(figure || d.image) && (

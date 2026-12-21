@@ -1,7 +1,7 @@
 ---
 title: "Separating Tire Degradation from Fuel Burn and Track Evolution in Formula 1 Racing"
 summary: "A hierarchical Bayesian model that separates tire wear from fuel burn and track evolution in public Formula 1 timing data, with a pit-strategy simulator."
-date: "2026-12-19"
+date: "2026-12-23"
 type: "project"
 demo: "pitwall"
 url: "https://github.com/adambloebaum/f1-tire-degradation"

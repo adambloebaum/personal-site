@@ -2,39 +2,39 @@
 import Base from '../layouts/Base.astro';
 import Plate from '../components/Plate.astro';
 import PostList from '../components/PostList.astro';
-import { getWorks, getPosts, kinds } from '../lib/site';
+import FeaturedFigure from '../components/FeaturedFigure.astro';
+import WorkRows from '../components/WorkRows.astro';
+import { home } from '../lib/catalog';
+import { byId, getWorks, getPosts } from '../lib/site';
 
-const figures = import.meta.glob<string>('../assets/works/*.svg', { query: '?raw', import: 'default', eager: true });
-const figureOf = (id: string) => figures[`../assets/works/${id}.svg`];
-const papers = (await getWorks()).filter((w) => w.data.type === 'publication');
-// the newest paper that has a figure leads the page; the rest follow below
-const lead = papers.find((w) => figureOf(w.id))!;
-const research = papers.filter((w) => w !== lead).slice(0, 3);
-const posts = await getPosts();
+const works = await getWorks();
+const lead = byId(works, home.featured);
+const projects = [...new Set(home.projects)].filter(id => id !== lead.id).map(id => byId(works, id));
+const research = works.filter(w => w.data.type === 'publication' && w.id !== lead.id).slice(0, 3);
+const posts = (await getPosts()).slice(0, 3);
 ---
 <Base>
   <h1 class="sr-only">Adam Bloebaum</h1>
   <section class="lead">
     <dl class="status">
-      <div><dt>Currently</dt><dd>Applied quantitative engineer, Driveline Baseball</dd></div>
-      <div><dt>Also</dt><dd>Pitcher, Washington Nationals MiLB</dd></div>
-      <div><dt>Working on</dt><dd>Biomechanics infrastructure, motor learning research, computer vision products, statistical modeling</dd></div>
-      <div><dt>Learning about</dt><dd>Network science, reinforcement learning, computer architecture, GPU kernels</dd></div>
-      <div><dt>Education</dt><dd>MS Analytics, Georgia Tech<br />BS Physics, University of Washington</dd></div>
+      <div><dt>Work</dt><dd>Applied quantitative engineer<br />Driveline Baseball</dd></div>
+      <div><dt>Baseball</dt><dd>Minor league pitcher<br />Washington Nationals</dd></div>
+      <div><dt>Research</dt><dd>Biomechanics, motor learning and computer vision</dd></div>
+      <div><dt>Studying</dt><dd>GPU architecture and computational physics</dd></div>
+      <div><dt>Education</dt><dd>MS Analytics, Georgia Tech (in progress)<br />BS Physics, University of Washington</dd></div>
     </dl>
-    <a class="plate feature" href={`/works/${lead.id}/`}>
-      <div class="figure"><Fragment set:html={figureOf(lead.id)} /></div>
-      <div class="body">
-        <span class="label">Newest / #{+lead.plate} / {kinds[lead.data.type].one} / {lead.data.date.getUTCFullYear()}</span>
-        <h2>{lead.data.short}</h2>
-        <div class="label">{lead.data.sample.join(' / ')}</div>
-      </div>
-    </a>
+    <FeaturedFigure work={lead} />
   </section>
-
-  <div class="section-head"><h2>More research</h2><a class="label" href="/works/">All work</a></div>
-  <div class="plates">{research.map((w) => <Plate work={w} />)}</div>
-
-  <div class="section-head"><h2>Writing</h2></div>
-  <PostList posts={posts} />
+  {projects.length > 0 && <section class="selected-projects">
+    <div class="section-head"><h2>Selected projects</h2><a class="label" href="/projects/">All projects →</a></div>
+    <div class="plates">{projects.map(work => <Plate work={work} />)}</div>
+  </section>}
+  {research.length > 0 && <section>
+    <div class="section-head"><h2>Recent research</h2><a class="label" href="/research/">All research →</a></div>
+    <WorkRows items={research} />
+  </section>}
+  <section>
+    <div class="section-head"><h2>Recent writing</h2><a class="label" href="/blog/">All writing →</a></div>
+    <PostList posts={posts} />
+  </section>
 </Base>

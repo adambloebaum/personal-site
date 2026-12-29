@@ -1,0 +1,69 @@
+---
+import WorkRows from './WorkRows.astro';
+import { projectAreas } from '../lib/catalog';
+import { getWorks } from '../lib/site';
+interface Props { section: 'Research' | 'Projects' | 'Work' }
+const { section } = Astro.props;
+const works = await getWorks();
+const groups = [
+  ...(section === 'Projects' ? [] : [
+    { heading: 'Publications & preprints', items: works.filter(w => w.data.type === 'publication') },
+    { heading: 'Patents', items: works.filter(w => w.data.type === 'patent') },
+  ]),
+  ...(section === 'Research' ? [] : projectAreas.map(area => ({
+    heading: area, items: works.filter(w => w.data.type === 'project' && w.data.area === area),
+  }))),
+].filter(g => g.items.length);
+const areas = [...new Set(groups.flatMap(g => g.items.map(w => w.data.area)))];
+---
+<div class="catalog">
+  <div class="index-head">
+    <h1 class="page-title">{section === 'Work' ? 'Index of work' : section}</h1>
+    {section === 'Work' ? (
+      <div class="label archive-links"><a href="/research/">Research ↗</a><a href="/projects/">Projects ↗</a></div>
+    ) : (
+      <label class="catalog-filter" hidden>
+        <span class="label">{section === 'Research' ? 'Subject' : 'Category'}</span>
+        <select>
+          <option value="">All {section.toLowerCase()}</option>
+          {areas.map(area => <option>{area}</option>)}
+        </select>
+      </label>
+    )}
+  </div>
+  <p class="result-note" role="status" hidden></p>
+  {groups.map(group => (
+    <section>
+      <div class="section-head"><h2>{group.heading}</h2><span class="label">{group.items.length}</span></div>
+      <WorkRows items={group.items} />
+    </section>
+  ))}
+</div>
+
+<script>
+  const control = document.querySelector<HTMLElement>('.catalog-filter');
+  if (control) {
+    const catalog = control.closest('.catalog')!;
+    const area = control.querySelector('select')!;
+    const notice = catalog.querySelector<HTMLElement>('.result-note')!;
+    const rows = catalog.querySelectorAll<HTMLAnchorElement>('[data-area]');
+    const filter = () => {
+      let total = 0;
+      for (const row of rows) {
+        row.hidden = !!area.value && row.dataset.area !== area.value;
+        if (!row.hidden) total++;
+      }
+      for (const section of catalog.querySelectorAll('section')) {
+        const count = section.querySelectorAll('[data-area]:not([hidden])').length;
+        section.hidden = count === 0;
+        section.querySelector('.section-head span')!.textContent = String(count);
+      }
+      notice.hidden = !area.value;
+      notice.textContent = `${total} of ${rows.length} shown`;
+    };
+    control.hidden = false;
+    area.addEventListener('change', filter);
+    window.addEventListener('pageshow', filter);
+    filter();
+  }
+</script>

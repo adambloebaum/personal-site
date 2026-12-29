@@ -49,7 +49,7 @@ import data from '../../data/pitwall.json';
   const circuit = $<HTMLSelectElement>('circuit'), temp = $<HTMLInputElement>('temp'), pit = $<HTMLInputElement>('pit');
   const draws = data.theta.length;
   const letters = 'SMH';
-  const mean = (values: ArrayLike<number>) => Array.prototype.reduce.call(values, (a: number, b: number) => a + b, 0) as number / values.length;
+  const mean = (values: number[]) => values.reduce((a, b) => a + b, 0) / values.length;
   const fresh = [0, 1, 2].map(c => mean(data.alpha.map(row => row[c])));
 
   // Race time relative to a car on new hard tires all race: fresh-tire offset, wear, and pit-lane time.

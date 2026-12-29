@@ -1,0 +1,77 @@
+---
+import { workLabel, type Work } from '../lib/site';
+interface Props { work: Work }
+const { work } = Astro.props;
+const d = work.data;
+const figure = import.meta.glob<string>('../assets/works/*.svg', { query: '?raw', import: 'default', eager: true })[`../assets/works/${work.id}.svg`];
+const synergy = work.id === 'uncontrolled-manifold-pitching-variability';
+---
+<article class="feature">
+  <header class="feature-heading label">
+    <span>Featured investigation</span><span>{workLabel(work)} / {d.date.getUTCFullYear()}</span>
+  </header>
+  {figure ? (
+    <div class="figure">
+      <Fragment set:html={figure} />
+      {synergy && <p class="index-note">A higher synergy index means more of the variation in joint motion leaves the release point unchanged.</p>}
+      {synergy && <div class="synergy" hidden>
+        <label><span>Delivery</span>
+          <input type="range" min="0" max="100" value="90" aria-label="Percent of delivery" />
+          <output>90%</output>
+        </label>
+        <div class="bands" aria-live="polite" aria-atomic="true">
+          <span>Under 85 mph <b></b></span>
+          <span>85–&lt;90 mph <b></b></span>
+          <span>90+ mph <b></b></span>
+        </div>
+      </div>}
+    </div>
+  ) : d.image && <img class="lead-image" src={d.image} alt={d.figureCaption ?? ''} />}
+  <h2><a href={`/works/${work.id}/`}>{d.short} <span aria-hidden="true">↗</span></a></h2>
+</article>
+<script>
+  const controls = document.querySelector<HTMLElement>('.synergy');
+  if (controls) {
+    const svg = controls.parentElement!.querySelector('svg')!;
+    const input = controls.querySelector('input')!;
+    const readout = controls.querySelector('output')!;
+    const labels = controls.querySelectorAll('b');
+    const ns = 'http://www.w3.org/2000/svg';
+    const line = document.createElementNS(ns, 'line');
+    line.setAttribute('y1', '30');
+    line.setAttribute('y2', '290');
+    line.setAttribute('class', 'probe');
+    svg.append(line);
+    const bands = Array.from(svg.querySelectorAll<SVGPathElement>('path[data-values]'), path => {
+      const dot = document.createElementNS(ns, 'circle');
+      dot.setAttribute('r', '4.5');
+      dot.setAttribute('fill', getComputedStyle(path).stroke);
+      dot.setAttribute('stroke', 'var(--plate)');
+      svg.append(dot);
+      return { dot, values: path.dataset.values!.split(',').map(Number) };
+    });
+    // Same x and y scales as the published SVG in figures/work_figures.py.
+    const update = () => {
+      const pct = input.valueAsNumber;
+      const x = String(46 + pct * 5);
+      line.setAttribute('x1', x);
+      line.setAttribute('x2', x);
+      readout.textContent = pct + '%';
+      bands.forEach(({dot, values}, i) => {
+        dot.setAttribute('cx', x);
+        dot.setAttribute('cy', String(290 - (values[pct] - .3) * 260 / .7));
+        labels[i].textContent = values[pct].toFixed(3);
+      });
+    };
+    input.addEventListener('input', update);
+    svg.addEventListener('click', event => {
+      const matrix = svg.getScreenCTM();
+      if (!matrix) return;
+      const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
+      input.value = String(Math.round((point.x - 46) / 5));
+      update();
+    });
+    controls.hidden = false;
+    update();
+  }
+</script>

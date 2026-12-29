@@ -1,15 +1,20 @@
 ---
 title: "Laya Blackjack: A Learned Blackjack Policy, a Simulator, and the Experiments Behind It"
-summary: "A 421M-parameter decision encoder fine-tuned to play finite-shoe blackjack from public table information, with a locked evaluation."
+summary: "Replay five hands with a blackjack model and compare its estimate of bust risk with the exact probability."
 date: "2026-09-24"
 type: "project"
+name: "Laya Blackjack"
+area: "Machine Learning & Decision Systems"
+topics: ["Blackjack", "Decision making"]
+features: ["Model weights"]
+methods: ["Policy fine-tuning", "Simulation"]
 demo: "blackjack"
 url: "https://github.com/adambloebaum/laya-blackjack"
-more: { label: "Get the weights", url: "https://huggingface.co/adambloebaum/laya-blackjack" }
+resources: [{ label: "Get the weights", url: "https://huggingface.co/adambloebaum/laya-blackjack" }]
 short: "Laya Blackjack: fine-tuning a decision model for finite-shoe blackjack"
 venue: "GitHub"
 sample: ["3,000,000 simulated rounds", "16,384 held-out states"]
-method: "Python, PyTorch, Laya (ModernBERT-large), FastAPI"
+tools: "Python, PyTorch, Laya (ModernBERT-large), FastAPI"
 figureCaption: "Paired return advantage of the fine-tuned model on the four predeclared contrasts, with Bonferroni-adjusted 95% intervals, over 3,000,000 policy-rounds. Absolute returns stayed negative in both modes."
 ---
 

@@ -4,37 +4,61 @@ import ShotMap from '../../components/demos/ShotMap.astro';
 import HandReplay from '../../components/demos/HandReplay.astro';
 import PitWall from '../../components/demos/PitWall.astro';
 import { render } from 'astro:content';
-import { getWorks, kinds, fullDate } from '../../lib/site';
+import { getWorks, getPosts, byId, sectionOf, workLabel, fullDate, type Work } from '../../lib/site';
 
 export async function getStaticPaths() {
-  return (await getWorks()).map((work) => ({ params: { id: work.id }, props: { work } }));
+  const works = await getWorks();
+  const posts = await getPosts();
+  return works.map(work => {
+    const related = [
+      ...work.data.relatedWork.map(id => ({ title: byId(works, id).data.short, href: `/works/${id}/` })),
+      ...work.data.relatedWriting.map(id => ({ title: byId(posts, id).data.title, href: `/blog/${id}/` })),
+    ];
+    return { params: { id: work.id }, props: { work, related } };
+  });
 }
-const { work } = Astro.props;
+interface Props { work: Work; related: { title: string; href: string }[] }
+const { work, related } = Astro.props;
 const d = work.data;
-const kind = kinds[d.type];
 const href = d.url ?? d.pdfUrl;
 const figure = import.meta.glob<string>('../../assets/works/*.svg', { query: '?raw', import: 'default', eager: true })[`../../assets/works/${work.id}.svg`];
 const { Content } = await render(work);
-const cta = { publication: 'Read the preprint', patent: 'Read the application', project: 'View the code' }[d.type];
+const cta = d.type === 'publication' ? (d.status === 'Preprint' ? 'Read the preprint' : 'Read the paper')
+  : d.type === 'patent' ? (d.status === 'Published application' ? 'Read the application' : 'Read the patent')
+  : 'View the code';
 ---
-<Base title={d.short} description={d.summary} type="article">
+<Base title={d.short} description={d.summary} type="article" activeSection={sectionOf(work)}>
+  <Fragment slot="head">
+    {d.type === 'publication' && <>
+      <meta name="citation_title" content={d.title} />
+      {d.authors.map(author => <meta name="citation_author" content={author} />)}
+      <meta name="citation_publication_date" content={d.date.toISOString().slice(0, 10).replaceAll('-', '/')} />
+      {d.doi && <meta name="citation_doi" content={d.doi} />}
+    </>}
+  </Fragment>
   <div class:list={[`banner hatch-${d.type}`, { compact: d.demo }]}>
-    <a class="tag" href="/works/">{[...new Set([kind.label, `#${+work.plate}`, kind.one])].join(' / ')}</a>
+    <a class="tag" href={sectionOf(work)}>{d.type === 'project' ? 'Projects' : 'Research'} / #{+work.plate} / {workLabel(work)}</a>
   </div>
   <section class:list={['work-top', { interactive: d.demo }]}>
     <div class="words">
       <h1>{d.short}</h1>
-      {d.type === 'publication' && <p class="published">Published as: {d.title}</p>}
+      {d.type === 'publication' && <p class="published">{d.title}</p>}
       <div class="actions">
         {d.demo && <a class="button" href="#demo">{{ rink: 'Explore the rink', blackjack: 'Try a hand', pitwall: 'Plan a race' }[d.demo]} <span aria-hidden="true">↓</span></a>}
         {href && <a class:list={['button', { alt: d.demo }]} href={href}>{cta}</a>}
-        {d.more && <a class="button alt" href={d.more.url}>{d.more.label}</a>}
+        {d.resources.map(link => <a class="button alt" href={link.url}>{link.label}</a>)}
+        {d.type === 'publication' && <a class="button alt" href={`/citations/${work.id}.bib`} download>Download BibTeX</a>}
       </div>
     </div>
     <dl class="panel">
+      {d.type === 'publication' && <div><dt>{d.authors.length === 1 ? 'Author' : 'Authors'}</dt><dd>{d.authors.join(' · ')}</dd></div>}
+      {d.type === 'patent' && <div><dt>Inventors</dt><dd>{d.inventors.join(' · ')}</dd></div>}
+      {d.type !== 'project' && <div><dt>Subject</dt><dd>{d.area}</dd></div>}
       {d.sample.length > 0 && <div><dt>Sample</dt><dd>{d.sample.join(', ')}</dd></div>}
-      {d.method && <div><dt>{d.type === 'project' ? 'Built with' : 'Method'}</dt><dd>{d.method}</dd></div>}
-      <div><dt>Published</dt><dd>{d.venue}, {fullDate(d.date)}</dd></div>
+      {!!d.methods.length && <div><dt>Methods</dt><dd>{d.methods.join(' · ')}</dd></div>}
+      {d.tools && <div><dt>Built with</dt><dd>{d.tools}</dd></div>}
+      <div><dt>{d.type === 'project' ? 'Project' : 'Published'}</dt><dd>{d.venue} · {fullDate(d.date)}</dd></div>
+      {d.type === 'publication' && d.doi && <div><dt>DOI</dt><dd><a href={`https://doi.org/${d.doi}`}>{d.doi}</a></dd></div>}
     </dl>
     {d.demo === 'rink' && <ShotMap />}
     {d.demo === 'blackjack' && <HandReplay />}
@@ -49,4 +73,10 @@ const cta = { publication: 'Read the preprint', patent: 'Read the application', 
     )}
     <div><h2>Summary</h2><Content /></div>
   </section>
+  {related.length > 0 && <section>
+    <div class="section-head"><h2>Related reading</h2></div>
+    <div class="gazetteer">
+      {related.map(link => <a href={link.href}><span class="t">{link.title}</span><span class="dots"></span><span aria-hidden="true">↗</span></a>)}
+    </div>
+  </section>}
 </Base>

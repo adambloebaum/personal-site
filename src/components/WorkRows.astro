@@ -1,0 +1,25 @@
+---
+import { monthYear, workFeatures, type Work } from '../lib/site';
+interface Props { items: Work[] }
+const { items } = Astro.props;
+---
+<div class="rows">
+  {items.map((work) => {
+    const d = work.data;
+    const people = d.type === 'publication' ? d.authors : d.type === 'patent' ? d.inventors : [];
+    return (
+      <a href={`/works/${work.id}/`} data-area={d.area}>
+        <span class={`no hatch-${d.type}`}><b>{work.plate}</b></span>
+        <span class="main">
+          <strong>{d.type === 'project' ? d.name : d.short}</strong>
+          {d.type === 'project' ? <span>{d.summary}</span> : <span>{people.join(' · ')}</span>}
+        </span>
+        <span class="meta label">
+          <span class="accent label">{d.type === 'project' ? workFeatures(work).join(' / ') : d.area}</span>
+          {d.type !== 'project' && <span>{d.status}</span>}
+          <span>{d.venue} / {monthYear(d.date)}</span>
+        </span>
+      </a>
+    );
+  })}
+</div>

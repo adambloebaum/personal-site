@@ -11,22 +11,24 @@ import '../styles/atlas.css';
 
 interface Props {
   title?: string;
+  activeSection?: '/research/' | '/projects/';
   description?: string;
   image?: string;
   type?: 'website' | 'article';
 }
 const {
   title,
-  description = 'Adam Bloebaum: applied quantitative engineer at Driveline Baseball and minor league pitcher. Research, writing, and software on human movement and baseball.',
+  description = 'Research, software and writing by Adam Bloebaum, an engineer at Driveline Baseball and a minor league pitcher with the Washington Nationals.',
   image,
   type = 'website',
 } = Astro.props;
 const fullTitle = title ? `${title} | Adam Bloebaum` : 'Adam Bloebaum';
 const url = new URL(Astro.url.pathname, Astro.site);
 const card = new URL(image ?? '/og-default.png', Astro.site);
-const section = `/${Astro.url.pathname.split('/')[1]}/`;
+const section = Astro.props.activeSection ?? `/${Astro.url.pathname.split('/')[1]}/`;
 const nav = [
-  { href: '/works/', label: 'Work' },
+  { href: '/research/', label: 'Research' },
+  { href: '/projects/', label: 'Projects' },
   { href: '/blog/', label: 'Writing' },
   { href: '/about/', label: 'About' },
 ];
@@ -36,6 +38,7 @@ const nav = [
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <slot name="head" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <meta name="author" content="Adam Bloebaum" />
@@ -59,14 +62,14 @@ const nav = [
     <div class="wrap">
       <header class="site-header">
         <a class="name" href="/">Adam Bloebaum</a>
-        <nav>
-          {nav.map((n) => <a href={n.href} aria-current={section === n.href ? 'page' : undefined}>{n.label}</a>)}
+        <nav aria-label="Main">
+          {nav.map((n) => <a href={n.href} aria-current={section === n.href ? (Astro.url.pathname === n.href ? 'page' : 'location') : undefined}>{n.label}</a>)}
         </nav>
       </header>
       <main><slot /></main>
       <footer class="site-footer label">
         <span>&copy; {new Date().getFullYear()} Adam Bloebaum</span>
-        <nav>
+        <nav aria-label="Social">
           <a href="https://x.com/bl0ebaum">X</a>
           <a href="https://www.linkedin.com/in/adambloebaum/">LinkedIn</a>
           <a href="https://github.com/adambloebaum">GitHub</a>

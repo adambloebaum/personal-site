@@ -1,14 +1,19 @@
 ---
 title: "NHL Expected Goals Model Benchmark and Spatial Explorer"
-summary: "A public-data NHL expected goals benchmark and rink-first spatial explorer that beats MoneyPuck."
+summary: "Compare six models of shot quality and explore where each NHL team creates its chances."
 date: "2026-04-19"
 type: "project"
+name: "NHL expected goals"
+area: "Statistical Modeling"
+topics: ["Hockey", "Shot quality"]
+features: ["Benchmark"]
+methods: ["Gradient boosting", "Calibration", "Spatial analysis"]
 demo: "rink"
 url: "https://github.com/adambloebaum/xg-puck-benchmark"
 short: "NHL expected goals benchmark and spatial explorer"
 venue: "GitHub"
 sample: ["723,634 shots", "7 NHL seasons"]
-method: "Python, XGBoost, LightGBM, PyTorch, Dash, Three.js"
+tools: "Python, XGBoost, LightGBM, PyTorch, Dash, Three.js"
 image: "/images/works/xg-puck-benchmark.jpg"
 figureCaption: "The rink explorer, 3D arena view."
 ---

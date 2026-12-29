@@ -1,10 +1,25 @@
-import { getCollection } from 'astro:content';
+import { getCollection, type CollectionEntry } from 'astro:content';
 
-export const kinds = {
-  publication: { label: 'Research', one: 'Preprint' },
-  patent: { label: 'Patents', one: 'Patent application' },
-  project: { label: 'Software', one: 'Software' },
-} as const;
+export type Work = CollectionEntry<'works'> & { plate: string };
+
+export function sectionOf(work: Work) {
+  return work.data.type === 'project' ? '/projects/' : '/research/';
+}
+
+export function workLabel(work: Work) {
+  const d = work.data;
+  return d.type === 'project' ? d.area : d.status;
+}
+
+export function workFeatures(work: Work) {
+  return [...(work.data.demo ? ['Interactive demo'] : []), ...work.data.features];
+}
+
+export function byId<T extends { id: string }>(items: T[], id: string) {
+  const item = items.find((entry) => entry.id === id);
+  if (!item) throw new Error(`Unknown content ID: ${id}`);
+  return item;
+}
 
 export const monthYear = (d: Date) =>
   d.toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });

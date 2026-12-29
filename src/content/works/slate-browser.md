@@ -1,14 +1,19 @@
 ---
 title: "Slate: The Browser Window You Open, Use, and Burn"
-summary: "The browser window you open, use, and burn."
+summary: "A Windows browser that gives each tab a separate in-memory session and clears it when the tab closes."
 date: "2025-12-28"
 type: "project"
+name: "Slate"
+area: "Software & Systems"
+topics: ["Desktop software", "Browser design"]
+features: ["Windows installer"]
+methods: ["Session isolation"]
 url: "https://github.com/adambloebaum/slate"
-more: { label: "Download", url: "https://github.com/adambloebaum/slate/releases/latest" }
+resources: [{ label: "Download", url: "https://github.com/adambloebaum/slate/releases/latest" }]
 short: "Slate: a throwaway-session browser for Windows"
 venue: "GitHub"
 sample: []
-method: "C++17, Qt 6 WebEngine (Chromium), CMake, GitHub Actions"
+tools: "C++17, Qt 6 WebEngine (Chromium), CMake, GitHub Actions"
 image: "/images/works/slate.png"
 figureCaption: "Slate v1.1.0, the built-in About page."
 ---

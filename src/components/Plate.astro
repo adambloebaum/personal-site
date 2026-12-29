@@ -1,15 +1,17 @@
 ---
-import { kinds } from '../lib/site';
+import { type Work, monthYear } from '../lib/site';
+import ProjectFigure from './ProjectFigure.astro';
+interface Props { work: Work }
 const { work } = Astro.props;
 const d = work.data;
+if (d.type !== 'project') throw new Error(`${work.id} is not a project`);
 ---
 <a class="plate" href={`/works/${work.id}/`}>
-  <div class={`swatch hatch-${d.type}`}>
-    <span class="tag">#{+work.plate} / {kinds[d.type as keyof typeof kinds].one} / {d.date.getUTCFullYear()}</span>
-  </div>
+  <div class="project-figure"><ProjectFigure work={work} /></div>
   <div class="body">
-    <h3>{d.short}</h3>
+    <div class="label">{d.area}</div>
+    <h3>{d.name} <span aria-hidden="true">↗</span></h3>
     <p>{d.summary}</p>
-    {d.sample.length > 0 && <div class="label">{d.sample.join(' / ')}</div>}
+    <div class="label">{d.demo ? 'Interactive demo' : d.venue} / {monthYear(d.date)}</div>
   </div>
 </a>

@@ -3,7 +3,56 @@ Personal website project
 Static site built with Astro. Content is Markdown in `src/content`.
 
 - `npm run dev` to work locally, `npm run build` to build, `npm run deploy` to publish `dist` to GitHub Pages. The deploy script passes `--nojekyll`: without it GitHub Pages drops the `_astro` folder and the site loses its CSS and fonts.
-- `figures/` holds the plot style (`atlas.mplstyle`) and the scripts that generate the illustrative figures and diagrams. Run them from the repo root. `figures/work_figures.py <research-studies dir>` redraws each paper's key figure into `src/assets/works/<work id>.svg`; the newest paper with a figure leads the home page. A work without an SVG can show a screenshot instead: put it in `public/images/works/` and set `image` in its front matter. A work can also carry one extra button beside the main link: `more: { label, url }`. New work files and schema changes need a dev server restart with `.astro` cleared. After changing `src/lib/rehype-figures.mjs`, delete `.astro` and `node_modules/.astro` or the dev server keeps serving old post HTML.
+- `figures/` holds the plot style (`atlas.mplstyle`) and the scripts that generate the illustrative figures and diagrams. Run them from the repo root. `figures/work_figures.py <research-studies dir>` redraws each paper's key figure into `src/assets/works/<work id>.svg`; the homepage feature is selected in `src/lib/catalog.ts`. A work without an SVG can show a screenshot instead: put it in `public/images/works/` and set `image` in its front matter. Extra buttons use the `resources` list described below. New work files and schema changes need a dev server restart with `.astro` cleared. After changing `src/lib/rehype-figures.mjs`, delete `.astro` and `node_modules/.astro` or the dev server keeps serving old post HTML.
+
+## Publishing work
+
+Research and Projects use the same Markdown collection in `src/content/works/`.
+The filename determines the permanent `/works/<id>/` address. Leave it alone
+when editing a title, topic or category. The original `/works/` address still
+lists everything. Writing remains under `/blog/`. Both new indexes show the
+complete relevant archive without JavaScript. With JavaScript enabled, readers
+can filter Research by subject and Projects by category.
+
+- Start from a similar Markdown file. Set the full `title`, reader-facing
+  `short`, `summary`, ISO `date`, `venue`, `type` and `area`. The date controls
+  chronology and numbering within each type. Use `url` or `pdfUrl` for the main
+  link. Keep the public statement of findings consistent with the source.
+- A `publication` needs `authors` as an ordered array of names and `status` set
+  to `Preprint`, `Accepted` or `Peer-reviewed`. Add a bare `doi` where assigned.
+  Check author order and date on the repository record. The build writes
+  citation metadata and `/citations/<id>.bib` from these fields. The subject
+  menu picks up each new research area automatically.
+- A `patent` needs `inventors` and either `Published application` or
+  `Granted patent` in `status`. Use the publication number as the venue.
+- A `project` needs a concise `name` and an area from `projectAreas` in
+  `src/lib/catalog.ts`. The order there defines section order. Empty categories
+  stay hidden. Adding a paper to a software project only requires another
+  resource link. If the paper has its own bibliographic record, give it a
+  separate publication entry and link the records.
+- Optional arrays `topics`, `methods`, `features` and `sample` describe the
+  work. Use `tools` for a human-readable software stack. Use `resources` for
+  an array of objects with `label` and `url` for papers, datasets, model weights
+  or supporting code. `relatedWork` and `relatedWriting` take arrays of
+  Markdown file IDs without the extension. The build checks these references.
+
+## Curating the homepage
+
+Edit `home.featured` and the ordered `home.projects` array in
+`src/lib/catalog.ts`. The lead can be any work ID. Choose three distinct
+projects for the second row. The homepage excludes the lead from the lists
+and shows up to three recent papers and essays. A featured SVG takes precedence
+over a screenshot. The pitching synergy chart embeds 101 aggregate values
+per velocity band in the SVG. Its readout and plotted paths come from the
+same series in `figures/work_figures.py`. Keep that export and the chart
+coordinates in `src/components/FeaturedFigure.astro` in sync.
+
+The thumbnail diagrams in `src/components/ProjectFigure.astro` use the F1,
+hockey and blackjack snapshots at build time. Only the small previews are
+sent to homepage visitors. For a new project, start with an `image` and
+`figureCaption` or add a dedicated illustration. Run `npm run build` and
+`npm run preview`. Check navigation and old links, try the subject and
+category filters, open a citation, and test the chosen projects at phone size.
 
 ## Interactive work pages
 

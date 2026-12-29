@@ -39,7 +39,8 @@ parts.append(f'<path class="axis" d="M{L} {T}V{H - B}H{W - R}"/>')
 for i, (name, mask, color) in enumerate(bands):
     curve = syn[mask].groupby("pct").delta.mean().reindex(range(101))
     d = "M" + " L".join(f"{px(p):.1f} {py(v):.1f}" for p, v in curve.items())
-    parts.append(f'<path class="curve {color}" d="{d}"/>')
+    values = ",".join(f"{v:.3f}" for v in curve)
+    parts.append(f'<path class="curve {color}" data-values="{values}" d="{d}"/>')
     parts.append(f'<line class="curve {color}" x1="{L + 14}" y1="{T + 18 + i * 16}" x2="{L + 34}" y2="{T + 18 + i * 16}"/>'
                  f'<text class="tick" x="{L + 42}" y="{T + 22 + i * 16}">{name}</text>')
 parts.append(f'<text class="tick" x="{L}" y="{T - 14}">Synergy index</text>')

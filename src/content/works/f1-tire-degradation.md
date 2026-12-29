@@ -1,15 +1,20 @@
 ---
 title: "Separating Tire Degradation from Fuel Burn and Track Evolution in Formula 1 Racing"
-summary: "A hierarchical Bayesian model that separates tire wear from fuel burn and track evolution in public Formula 1 timing data, with a pit-strategy simulator."
+summary: "Explore how tire wear, track temperature and time lost in the pits change the choice between one stop and two."
 date: "2026-12-23"
 type: "project"
+name: "F1 tire degradation"
+area: "Statistical Modeling"
+topics: ["Motorsport", "Race strategy"]
+features: ["Research paper"]
+methods: ["Hierarchical Bayesian modeling", "Cross-validation"]
 demo: "pitwall"
 url: "https://github.com/adambloebaum/f1-tire-degradation"
-more: { label: "Read the paper", url: "/pdfs/f1-tire-degradation.pdf" }
+resources: [{ label: "Read the paper", url: "/pdfs/f1-tire-degradation.pdf" }]
 short: "Separating F1 tire degradation from fuel burn and track evolution"
 venue: "GitHub"
 sample: ["82 dry Grands Prix, 2023 to 2026", "51,247 clean-air laps"]
-method: "Python, PyMC, nutpie, LightGBM, statsmodels"
+tools: "Python, PyMC, nutpie, LightGBM, statsmodels"
 image: "/images/works/f1-tire-degradation.png"
 figureCaption: "Circuit effects on degradation from the nested model, against an unpooled fit and against Pirelli's circuit severity ratings."
 ---
